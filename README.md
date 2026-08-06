@@ -4,6 +4,8 @@ A phone-first, offline-first trip organiser for a small travelling party. It
 holds two things: the **lists** of everything that has to happen, and the
 **timeline** of what is actually booked.
 
+**Live: https://dardale11.github.io/roundtrippin/**
+
 Built from the design handoff in [`design-ref/`](design-ref/README.md) — that
 README is the specification, and the screenshots in `design-ref/screenshots/`
 are the reference for every screen.
@@ -19,6 +21,20 @@ npm run typecheck
 
 On a desktop browser the app renders as a 390 × 844 phone on a warm canvas; at
 phone widths it fills the viewport and respects the safe areas.
+
+To try it on a real phone, `npm run dev:https` serves over a self-signed cert on
+your LAN — a secure context is what the browser needs before it will register
+the service worker or offer *Add to Home Screen*. You will have to click through
+a certificate warning once.
+
+## Deployment
+
+Pushing to `main` builds and publishes to GitHub Pages via
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Pages serves a
+project site from `/roundtrippin/`, so the build sets that base path, the router
+picks it up from `import.meta.env.BASE_URL`, and `dist/404.html` is a copy of
+`index.html` so deep links boot the app instead of a 404. Building for a host
+that serves from the root is `RT_BASE=/ npm run build`.
 
 ## The demo trip
 
