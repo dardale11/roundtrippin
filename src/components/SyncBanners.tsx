@@ -5,12 +5,12 @@ import { Icon } from './Icon'
 import { useQueue } from '@/data/hooks'
 import { flushQueue } from '@/data/mutations'
 import { useCurrentStay } from '@/data/hooks'
-import { useUI } from '@/store/ui'
+import { effectiveConnection, useUI } from '@/store/ui'
 import { plural } from '@/lib/format'
 import { townOf } from '@/lib/links'
 
 export function SyncBanners() {
-  const connection = useUI((s) => s.connection)
+  const connection = useUI(effectiveConnection)
   const setConnection = useUI((s) => s.setConnection)
   const queue = useQueue()
   const stay = useCurrentStay()

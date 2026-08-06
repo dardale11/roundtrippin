@@ -11,7 +11,7 @@ import { useCurrentStay, useItems, useNextEvent } from '@/data/hooks'
 import { toggleItem } from '@/data/mutations'
 import { useNow } from '@/lib/clock'
 import { parse, time, until, weekday } from '@/lib/format'
-import { useUI } from '@/store/ui'
+import { effectiveConnection, useUI } from '@/store/ui'
 import { mapsUrl } from '@/lib/links'
 
 export function DuringTrip() {
@@ -20,7 +20,7 @@ export function DuringTrip() {
   const next = useNextEvent()
   const now = useNow()
   const buy = useItems('buy')
-  const offline = useUI((s) => s.connection) === 'offline'
+  const offline = useUI(effectiveConnection) === 'offline'
 
   const stillToBuy = buy.filter((i) => !i.done)
   // Anything ticked off while offline stays on screen with its pending glyph,

@@ -30,8 +30,12 @@ interface UIState {
   collapsed: Record<string, boolean>
   toggleCollapsed: (categoryId: string) => void
 
+  /** What the network is actually doing, set by the sync engine. */
   connection: Connection
-  setConnection: (connection: Connection) => void
+  setRealConnection: (connection: Connection) => void
+  /** Demo override from trip settings. null means "report the truth". */
+  demoConnection: Connection | null
+  setConnection: (connection: Connection | null) => void
 
   toast: Toast | null
   showToast: (toast: Toast) => void
@@ -44,6 +48,10 @@ interface UIState {
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 let highlightTimer: ReturnType<typeof setTimeout> | undefined
+
+/** What the UI should report: the demo override if set, otherwise reality. */
+export const effectiveConnection = (s: UIState): Connection =>
+  s.demoConnection ?? s.connection
 
 export const useUI = create<UIState>()(
   persist(
@@ -60,7 +68,9 @@ export const useUI = create<UIState>()(
         })),
 
       connection: 'online',
-      setConnection: (connection) => set({ connection }),
+      setRealConnection: (connection) => set({ connection }),
+      demoConnection: null,
+      setConnection: (demoConnection) => set({ demoConnection }),
 
       toast: null,
       showToast: (toast) => {
@@ -83,7 +93,7 @@ export const useUI = create<UIState>()(
     {
       name: 'rt.ui',
       // Sheets and toasts are per-session; only preferences survive a reload.
-      partialize: (s) => ({ collapsed: s.collapsed, connection: s.connection }),
+      partialize: (s) => ({ collapsed: s.collapsed, demoConnection: s.demoConnection }),
     },
   ),
 )

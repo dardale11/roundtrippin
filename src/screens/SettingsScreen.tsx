@@ -6,7 +6,7 @@
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '@/components/Icon'
 import { ScreenHeader } from '@/components/ScreenHeader'
-import { useCurrentStay, usePhase, useTrip } from '@/data/hooks'
+import { useCurrentStay, usePhase, useTrip, useTripLink } from '@/data/hooks'
 import { flushQueue } from '@/data/mutations'
 import { resetToSeed } from '@/data/db'
 import { isSimulated, setSimulatedNow } from '@/lib/clock'
@@ -21,11 +21,12 @@ export function SettingsScreen() {
   const trip = useTrip()
   const phase = usePhase()
   const stay = useCurrentStay()
-  const connection = useUI((s) => s.connection)
+  const link = useTripLink()
+  const demoConnection = useUI((s) => s.demoConnection)
   const setConnection = useUI((s) => s.setConnection)
 
-  const connections: { id: Connection; label: string }[] = [
-    { id: 'online', label: 'Online' },
+  const connections: { id: Connection | null; label: string }[] = [
+    { id: null, label: 'Live' },
     { id: 'offline', label: 'Offline' },
     { id: 'error', label: "Can't sync" },
   ]
@@ -54,7 +55,7 @@ export function SettingsScreen() {
             <SettingsRow
               icon="share-2"
               label="Travel together"
-              value="Maya, Tom & Nori"
+              value={link ? 'Shared · syncing' : 'On this device only'}
               onClick={() => navigate('/settings/invite')}
             />
             <SettingsRow
@@ -109,13 +110,13 @@ export function SettingsScreen() {
             <div className="chip-row">
               {connections.map((option) => (
                 <button
-                  key={option.id}
+                  key={option.label}
                   type="button"
-                  aria-pressed={connection === option.id}
+                  aria-pressed={demoConnection === option.id}
                   className="chip chip--tap chip--pick-sage"
                   onClick={() => {
                     setConnection(option.id)
-                    if (option.id === 'online') void flushQueue()
+                    if (option.id === null && !link) void flushQueue()
                   }}
                 >
                   {option.label}

@@ -1,13 +1,15 @@
 /* Derived reads. Everything a screen needs is computed here from the local
    store, so no component does its own date maths or counting. */
 
+import { useSyncExternalStore } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
 import { TRIP_ID, dayLabels } from './seed'
 import type { Category, Item, Member, Phase, Stay, SyncStatus, TripEvent } from './types'
 import { useNow } from '@/lib/clock'
 import { daysBetween, parse, dayKey } from '@/lib/format'
-import { useUI } from '@/store/ui'
+import { effectiveConnection, useUI } from '@/store/ui'
+import { getLink, subscribeLink, type TripLink } from './sync'
 
 export function useTrip() {
   return useLiveQuery(() => db.trips.get(TRIP_ID), [])
@@ -200,8 +202,13 @@ export function useQueue() {
   return useLiveQuery(() => db.queue.orderBy('queuedAt').toArray(), [], [])
 }
 
+/** The sharing link for this trip, or null when the trip is device-only. */
+export function useTripLink(): TripLink | null {
+  return useSyncExternalStore(subscribeLink, getLink, () => null)
+}
+
 export function useSyncStatus(): SyncStatus {
-  const connection = useUI((s) => s.connection)
+  const connection = useUI(effectiveConnection)
   const queue = useQueue()
   if (connection === 'offline') return 'offline'
   if (connection === 'error') return 'error'

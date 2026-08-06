@@ -6,11 +6,21 @@ import { db, newId } from './db'
 import type { Item, TripEvent } from './types'
 import { useUI } from '@/store/ui'
 import { now } from '@/lib/clock'
+import { schedulePush, syncEnabled } from './sync'
 
 /** Records the change for a later sync, or clears it through when we are online. */
 async function record(label: string, itemId?: string): Promise<void> {
-  const { connection } = useUI.getState()
-  if (connection === 'online') {
+  // With sharing on, the sync engine owns the queue: the change is marked
+  // pending here and cleared once the server has accepted the snapshot.
+  if (syncEnabled()) {
+    await db.queue.put({ id: newId(), label, queuedAt: now().toISOString() })
+    if (itemId) await db.items.update(itemId, { pendingSync: true })
+    schedulePush()
+    return
+  }
+
+  const { connection, demoConnection } = useUI.getState()
+  if ((demoConnection ?? connection) === 'online') {
     if (itemId) await db.items.update(itemId, { pendingSync: false })
     return
   }

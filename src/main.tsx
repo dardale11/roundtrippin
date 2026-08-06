@@ -16,8 +16,30 @@ import './styles/app.css'
 
 import { App } from './App'
 import { ensureSeeded } from './data/db'
+import { joinTrip, startSync } from './data/sync'
 
-void ensureSeeded().then(() => {
+/* A shared link carries the trip id: /?trip=<id>. Joining replaces whatever is
+   on this device, so it happens before the first render rather than under it. */
+async function boot() {
+  const params = new URLSearchParams(window.location.search)
+  const invited = params.get('trip')
+
+  if (invited) {
+    try {
+      await joinTrip(invited)
+    } catch {
+      // Fall through to whatever is local; the UI reports the sync state.
+    }
+    params.delete('trip')
+    const rest = params.toString()
+    window.history.replaceState({}, '', window.location.pathname + (rest ? `?${rest}` : ''))
+  }
+
+  await ensureSeeded()
+  startSync()
+}
+
+void boot().then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       {/* Served from /<repo>/ on GitHub Pages, from / anywhere else. */}
