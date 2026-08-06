@@ -1,0 +1,110 @@
+/* RoundTrippin' tokens — ported from the Organic design system
+   (design-ref/design-system/styles.css) plus the app-specific values in
+   design-ref/README.md § Design Tokens. This file is the only place a raw
+   hex or a font name may appear. */
+
+:root {
+  /* ── Ground ─────────────────────────────────────────────────────────── */
+  --bg: #f5ead8; /* desk behind the phone frame */
+  --app-bg: #f9f4ed; /* phone screen background */
+  --surface: #fffdf8; /* cards, rows, sheets, bottom nav */
+  --surface-2: #ebddc5; /* segmented track, header icon buttons, calm pill */
+  --surface-3: #f2ebdf; /* inactive chips, in-card dividers */
+
+  /* ── Text ───────────────────────────────────────────────────────────── */
+  --text: #201e1d;
+  --text-muted: #645c50;
+  --text-soft: #82796a;
+  --text-faint: #a19786; /* disabled, completed, inactive tab */
+
+  /* ── Lines ──────────────────────────────────────────────────────────── */
+  --line: #eee7db; /* card borders */
+  --line-2: #dcd3c4; /* input borders, grabbers */
+  --line-3: #c0b6a5; /* unchecked checkbox ring */
+
+  /* ── Terracotta: primary / urgent ───────────────────────────────────── */
+  --accent-100: #fff2eb;
+  --accent-200: #ffe1d0;
+  --accent-300: #ffc6a5;
+  --accent-400: #f6a06b;
+  --accent-500: #d67f48;
+  --accent: #c67139;
+  --accent-600: #b2622d;
+  --accent-650: #a95c2a; /* sunset gradient end */
+  --accent-700: #8c491a; /* accent TEXT and active icons — never --accent */
+  --accent-800: #643312;
+  --accent-900: #402310;
+
+  /* ── Sage: done / calm ──────────────────────────────────────────────── */
+  --sage-100: #f0fae1;
+  --sage-200: #e1eecc;
+  --sage-300: #ccdbb2;
+  --sage-400: #aebf92;
+  --sage-500: #8fa073;
+  --sage: #7a8a5e;
+  --sage-600: #728157;
+  --sage-700: #56633f;
+  --sage-800: #3d472b;
+  --sage-900: #272e1b;
+
+  /* ── Sea glass: "water" secondary — Maps, directions, ferry, wifi ───── */
+  --sea: #dceee9;
+  --sea-text: #35615c;
+
+  /* ── Neutral tint (icon badges, neutral chips) ──────────────────────── */
+  --neutral-tint: #eee7db;
+  --neutral-tint-text: #474238;
+
+  /* ── Overlay & gradient ─────────────────────────────────────────────── */
+  --overlay: rgba(32, 30, 29, 0.42);
+  --sunset: linear-gradient(105deg, #f6a06b, #c67139 62%, #a95c2a);
+  --on-sunset: #fff6ec;
+
+  /* ── Type ───────────────────────────────────────────────────────────── */
+  --font-heading: 'Caprasimo', Georgia, serif;
+  --font-body: 'Figtree', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, Menlo, monospace;
+
+  /* ── Space — Organic scale at density 1.10× ─────────────────────────── */
+  --space-1: 4.4px;
+  --space-2: 8.8px;
+  --space-3: 13.2px;
+  --space-4: 17.6px;
+  --space-6: 26.4px;
+  --space-8: 35.2px;
+
+  /* In-app layout constants (README § Global structure) */
+  --gutter: 20px;
+  --card-pad: 16px;
+  --card-gap: 12px;
+  --row-gap: 10px;
+
+  /* ── Radius — no sharp corners anywhere ─────────────────────────────── */
+  --r-pill: 999px;
+  --r-row: 22px;
+  --r-card: 24px;
+  --r-card-lg: 28px;
+  --r-sheet: 32px;
+  --r-key: 7px;
+
+  /* ── Elevation ──────────────────────────────────────────────────────── */
+  --shadow-sm: 0 1px 2px rgba(46, 43, 37, 0.14);
+  --shadow-md: 0 3px 10px rgba(46, 43, 37, 0.16);
+  --shadow-lg: 0 12px 32px rgba(46, 43, 37, 0.22);
+  --shadow-sheet: 0 -12px 32px rgba(46, 43, 37, 0.22);
+  --shadow-fab: 0 6px 18px rgba(140, 73, 26, 0.4);
+
+  /* ── Motion ─────────────────────────────────────────────────────────── */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-sheet: 280ms;
+  --dur-expand: 200ms;
+
+  /* ── Touch ──────────────────────────────────────────────────────────── */
+  --tap: 44px;
+}
+
+/* Striped placeholders standing in for real imagery (README § Assets). */
+:root {
+  --stripe-cover: repeating-linear-gradient(115deg, #f0e2ca 0 9px, #e6d5b9 9px 18px);
+  --stripe-map: repeating-linear-gradient(115deg, #e6ecdf 0 9px, #dae3d0 9px 18px);
+}

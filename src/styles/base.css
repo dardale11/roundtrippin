@@ -1,0 +1,449 @@
+/* Global reset + the primitives every screen leans on.
+   Raw hex values belong in tokens.css, not here. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+}
+
+button {
+  cursor: pointer;
+  /* No hover-dependent affordances anywhere — press is the only feedback. */
+  transition: transform 90ms ease-out;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-700);
+  outline-offset: 2px;
+}
+
+/* ── Type helpers ────────────────────────────────────────────────────── */
+
+.display {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-soft);
+}
+
+.meta {
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+
+/* ── The phone ───────────────────────────────────────────────────────── */
+
+/* Above ~900px the same app is centred in a constrained column and framed;
+   on a real phone the frame disappears and the app is the whole viewport. */
+.desk {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.phone {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  height: 100dvh;
+  background: var(--app-bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 900px) {
+  .desk {
+    padding: 24px;
+  }
+
+  .phone {
+    width: 390px;
+    height: min(844px, calc(100dvh - 48px));
+    border-radius: 46px;
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+/* The scrolling body of a screen. Bottom padding clears the nav + FAB. */
+.screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 var(--gutter);
+}
+
+.screen--nav {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.screen--sticky {
+  padding-bottom: 120px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  font-size: 15.5px;
+  font-weight: 800;
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-md);
+}
+
+.btn--primary:active {
+  background: var(--accent-600);
+}
+
+.btn--sage {
+  background: var(--sage);
+  color: #fff;
+  box-shadow: var(--shadow-md);
+}
+
+.btn--sea {
+  background: var(--sea);
+  color: var(--sea-text);
+}
+
+.btn--neutral {
+  background: var(--surface-3);
+  color: var(--neutral-tint-text);
+}
+
+.btn--cream {
+  background: var(--accent-100);
+  color: var(--accent-700);
+}
+
+.btn--ghost {
+  color: var(--accent-700);
+  font-weight: 800;
+}
+
+.btn--dashed {
+  border: 1.5px dashed var(--line-3);
+  color: var(--accent-700);
+}
+
+.btn--block {
+  display: flex;
+  width: 100%;
+}
+
+.btn--lg {
+  min-height: 56px;
+  font-size: 16.5px;
+}
+
+.btn[disabled] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* 44×44 circular icon button — the header/overflow/close affordance. */
+.icon-btn {
+  width: var(--tap);
+  height: var(--tap);
+  flex: 0 0 var(--tap);
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  color: var(--text-muted);
+}
+
+.icon-btn--tinted {
+  background: var(--surface-2);
+  color: var(--neutral-tint-text);
+}
+
+/* ── Cards & rows ────────────────────────────────────────────────────── */
+
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-card);
+  padding: var(--card-pad);
+}
+
+.card--flush {
+  padding: 4px var(--card-pad);
+}
+
+.sunset {
+  background: var(--sunset);
+  color: var(--on-sunset);
+  border-radius: var(--r-card-lg);
+  padding: var(--card-pad);
+  box-shadow: var(--shadow-md);
+}
+
+.divided > * + * {
+  border-top: 1.5px solid var(--surface-3);
+}
+
+/* ── Chips ───────────────────────────────────────────────────────────── */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  font-size: 13.5px;
+  font-weight: 800;
+  background: var(--surface-3);
+  color: var(--neutral-tint-text);
+  border: 2px solid transparent;
+}
+
+.chip--accent {
+  background: var(--accent-200);
+  color: var(--accent-700);
+}
+
+.chip--sea {
+  background: var(--sea);
+  color: var(--sea-text);
+}
+
+.chip--sage {
+  background: var(--sage-100);
+  color: var(--sage-700);
+}
+
+.chip--tap {
+  min-height: var(--tap);
+  font-size: 14.5px;
+}
+
+.chip[aria-pressed='true'].chip--pick-sage {
+  background: var(--sage-100);
+  border-color: var(--sage);
+  color: var(--sage-700);
+}
+
+.chip[aria-pressed='true'].chip--pick-accent {
+  background: var(--accent-200);
+  border-color: var(--accent);
+  color: var(--accent-700);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 38px circular tinted icon badge used by category rows and toggle rows. */
+.badge {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+}
+
+.tint-sea {
+  background: var(--sea);
+  color: var(--sea-text);
+}
+
+.tint-accent {
+  background: var(--accent-200);
+  color: var(--accent-700);
+}
+
+.tint-sage {
+  background: var(--sage-100);
+  color: var(--sage-700);
+}
+
+.tint-neutral {
+  background: var(--neutral-tint);
+  color: var(--neutral-tint-text);
+}
+
+/* ── Forms ───────────────────────────────────────────────────────────── */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.label {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--neutral-tint-text);
+}
+
+.input {
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  background: var(--app-bg);
+  border: 1.5px solid var(--line-2);
+  font-size: 16.5px;
+  width: 100%;
+}
+
+.input::placeholder {
+  color: var(--text-faint);
+}
+
+.input:focus {
+  outline: none;
+  border: 2px solid var(--accent);
+}
+
+.input--tall {
+  min-height: 84px;
+  border-radius: var(--r-row);
+  padding: 14px 18px;
+  font-size: 15px;
+  resize: none;
+}
+
+.input--lg {
+  min-height: 54px;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-700);
+}
+
+/* ── Sticky bottom action bar ────────────────────────────────────────── */
+
+.sticky-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20px var(--gutter) calc(20px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgb(249 244 237 / 0), var(--app-bg) 34%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+/* ── Utility ─────────────────────────────────────────────────────────── */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
