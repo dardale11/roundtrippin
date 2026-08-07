@@ -5,6 +5,7 @@
 import Dexie, { type Table } from 'dexie'
 import type {
   Category,
+  Tint,
   Item,
   Member,
   Mutation,
@@ -58,11 +59,14 @@ class TripDB extends Dexie {
 
 export const db = new TripDB()
 
-/** Populates the reference trip the first time the app is opened. */
-export async function ensureSeeded(): Promise<void> {
-  const existing = await db.trips.get(seed.TRIP_ID)
-  if (existing) return
+/** True once there is a trip on this device — real or demo. */
+export async function hasTrip(): Promise<boolean> {
+  return (await db.trips.count()) > 0
+}
 
+/** Loads the fictional reference trip. Only ever on request now. */
+export async function loadDemoTrip(): Promise<void> {
+  await clearAll()
   await db.transaction(
     'rw',
     [db.trips, db.members, db.categories, db.items, db.events, db.stays, db.reminders],
@@ -78,11 +82,89 @@ export async function ensureSeeded(): Promise<void> {
   )
 }
 
-/** Wipes local data and re-seeds — the "Reset demo trip" affordance. */
-export async function resetToSeed(): Promise<void> {
-  await db.delete()
-  await db.open()
-  await ensureSeeded()
+/** Empties the device. Nothing is re-created behind your back afterwards. */
+export async function clearAll(): Promise<void> {
+  await db.transaction(
+    'rw',
+    [db.trips, db.members, db.categories, db.items, db.events, db.stays, db.reminders, db.queue],
+    async () => {
+      await Promise.all([
+        db.trips.clear(),
+        db.members.clear(),
+        db.categories.clear(),
+        db.items.clear(),
+        db.events.clear(),
+        db.stays.clear(),
+        db.reminders.clear(),
+        db.queue.clear(),
+      ])
+    },
+  )
+}
+
+export interface NewTrip {
+  name: string
+  startsOn: string
+  endsOn: string
+  destination?: string
+  /** Everyone travelling, you first. */
+  travellers: string[]
+}
+
+/** The empty lists every trip starts with. Rename or ignore as you like. */
+const STARTER_CATEGORIES: Omit<Category, 'id'>[] = [
+  { name: 'Pack', icon: 'backpack', tint: 'sea', sortIndex: 0, countStyle: 'of-total', groups: [] },
+  { name: 'Before we go', icon: 'clipboard-check', tint: 'accent', sortIndex: 1, groups: [] },
+  { name: 'Documents', icon: 'file-text', tint: 'neutral', sortIndex: 2, groups: [] },
+  { name: 'Buy', icon: 'shopping-basket', tint: 'sage', sortIndex: 3, groups: [] },
+  { name: 'Activities to book', icon: 'ticket', tint: 'sea', sortIndex: 4, groups: [] },
+  { name: 'Meds & toiletries', icon: 'pill', tint: 'neutral', sortIndex: 5, groups: [] },
+]
+
+const AVATAR_TINTS: Tint[] = ['accent', 'sea', 'sage', 'neutral']
+
+/** Creates a real, empty trip and makes it the one on this device. */
+export async function createTrip(draft: NewTrip): Promise<string> {
+  await clearAll()
+
+  const id = newId()
+  const names = draft.travellers.map((n) => n.trim()).filter(Boolean)
+  if (names.length === 0) names.push('Me')
+
+  await db.transaction(
+    'rw',
+    [db.trips, db.members, db.categories, db.reminders],
+    async () => {
+      await db.trips.put({
+        id,
+        name: draft.name.trim(),
+        startsOn: draft.startsOn,
+        endsOn: draft.endsOn || draft.startsOn,
+        destinations: draft.destination?.trim() ? [draft.destination.trim()] : [],
+      })
+
+      await db.members.bulkPut(
+        names.map((name, i) => ({
+          id: newId(),
+          name,
+          initial: name[0]!.toUpperCase(),
+          tint: AVATAR_TINTS[i % AVATAR_TINTS.length]!,
+          role: i === 0 ? ('owner' as const) : ('editor' as const),
+          inviteStatus: i === 0 ? ('accepted' as const) : ('none' as const),
+          sortIndex: i,
+        })),
+      )
+
+      await db.categories.bulkPut(
+        STARTER_CATEGORIES.map((category) => ({ ...category, id: newId() })),
+      )
+
+      // Reminder preferences are per-device settings, not trip content.
+      await db.reminders.bulkPut(seed.reminders)
+    },
+  )
+
+  return id
 }
 
 export const newId = (): string =>

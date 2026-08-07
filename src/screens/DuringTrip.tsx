@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom'
 import { Icon } from '@/components/Icon'
 import { Checkbox } from '@/components/Checkbox'
 import { SyncBanners } from '@/components/SyncBanners'
-import { useCurrentStay, useItems, useNextEvent } from '@/data/hooks'
+import { useCategoryByIcon, useCurrentStay, useItems, useNextEvent } from '@/data/hooks'
 import { toggleItem } from '@/data/mutations'
 import { useNow } from '@/lib/clock'
 import { parse, time, until, weekday } from '@/lib/format'
@@ -19,7 +19,8 @@ export function DuringTrip() {
   const stay = useCurrentStay()
   const next = useNextEvent()
   const now = useNow()
-  const buy = useItems('buy')
+  const buyCategory = useCategoryByIcon('shopping-basket')
+  const buy = useItems(buyCategory?.id)
   const offline = useUI(effectiveConnection) === 'offline'
 
   const stillToBuy = buy.filter((i) => !i.done)
@@ -103,6 +104,13 @@ export function DuringTrip() {
         </section>
       )}
 
+      {!stay && !next && stillToBuy.length === 0 && (
+        <p className="blank-note">
+          Nothing scheduled for today. Anything you add to the timeline or the lists
+          shows up here.
+        </p>
+      )}
+
       {stillToBuy.length > 0 && (
         <section className="card buy-card">
           <div className="row buy-head">
@@ -113,7 +121,7 @@ export function DuringTrip() {
             <button
               type="button"
               className="btn btn--ghost"
-              onClick={() => navigate('/category/buy')}
+              onClick={() => navigate(`/category/${buyCategory?.id}`)}
             >
               See all
             </button>

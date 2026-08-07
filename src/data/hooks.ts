@@ -4,7 +4,7 @@
 import { useSyncExternalStore } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
-import { TRIP_ID, dayLabels } from './seed'
+import { dayLabels } from './seed'
 import type { Category, Item, Member, Phase, Stay, SyncStatus, TripEvent } from './types'
 import { useNow } from '@/lib/clock'
 import { daysBetween, parse, dayKey } from '@/lib/format'
@@ -12,7 +12,8 @@ import { effectiveConnection, useUI } from '@/store/ui'
 import { getLink, subscribeLink, type TripLink } from './sync'
 
 export function useTrip() {
-  return useLiveQuery(() => db.trips.get(TRIP_ID), [])
+  // One trip per device, whatever its id — created, joined or the demo.
+  return useLiveQuery(() => db.trips.toCollection().first(), [])
 }
 
 export interface PhaseInfo {
@@ -92,6 +93,11 @@ export function useCategories(): CategoryWithCounts[] {
       },
     }
   })
+}
+
+/** Finds a category by its icon — ids are per-trip, icons are meaningful. */
+export function useCategoryByIcon(icon: string): CategoryWithCounts | undefined {
+  return useCategories().find((c) => c.icon === icon)
 }
 
 export function useCategory(id?: string): Category | undefined {

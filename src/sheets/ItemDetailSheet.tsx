@@ -22,9 +22,9 @@ export function ItemDetailSheet({ itemId }: { itemId: string }) {
 
   const completeLabel = item.done
     ? 'Mark not done'
-    : category?.id === 'book'
+    : category?.icon === 'ticket'
       ? 'Mark booked'
-      : category?.id === 'buy'
+      : category?.icon === 'shopping-basket'
         ? 'Mark bought'
         : 'Mark done'
 

@@ -1,9 +1,11 @@
-/* Screen 01 · New trip — empty state. Create a trip in under a minute.
+/* Screen 01 · New trip. Creates a real, empty trip in under a minute.
    No bottom nav here: this screen is pre-trip. */
 
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '@/components/Icon'
+import { createTrip } from '@/data/db'
+import { useTrip } from '@/data/hooks'
 import { useUI } from '@/store/ui'
 
 /** Tapping anywhere on the 52px pill opens the picker, not just the field. */
@@ -14,11 +16,42 @@ function openPicker(e: React.MouseEvent<HTMLSpanElement>) {
 
 export function NewTripScreen() {
   const navigate = useNavigate()
+  const existing = useTrip()
   const showToast = useUI((s) => s.showToast)
+
   const [name, setName] = useState('')
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
   const [destination, setDestination] = useState('')
+  const [travellers, setTravellers] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  const valid = name.trim() !== '' && start !== ''
+
+  const create = async () => {
+    if (!valid) return
+
+    // Creating a trip replaces whatever is on the device, so say so plainly.
+    if (
+      existing &&
+      !window.confirm(
+        `This will remove "${existing.name}" and everything in it from this device. Continue?`,
+      )
+    ) {
+      return
+    }
+
+    setSaving(true)
+    await createTrip({
+      name,
+      startsOn: start,
+      endsOn: end || start,
+      destination,
+      travellers: travellers.split(',').filter((t) => t.trim() !== ''),
+    })
+    showToast({ message: `${name.trim()} created — add your first thing` })
+    navigate('/lists', { replace: true })
+  }
 
   return (
     <>
@@ -40,6 +73,7 @@ export function NewTripScreen() {
             <input
               className="input"
               value={name}
+              autoFocus
               placeholder="Summer '26"
               onChange={(e) => setName(e.target.value)}
             />
@@ -66,30 +100,35 @@ export function NewTripScreen() {
                   type="date"
                   className="date-input"
                   value={end}
+                  min={start || undefined}
                   onChange={(e) => setEnd(e.target.value)}
                 />
               </span>
             </label>
           </div>
 
-          {destination === '' ? (
-            <button
-              type="button"
-              className="btn btn--dashed btn--block btn--lg"
-              onClick={() => setDestination('Boston')}
-            >
-              <Icon name="map-pin" size={19} /> Add first destination
-            </button>
-          ) : (
-            <label className="field">
-              <span className="label">First destination</span>
-              <input
-                className="input"
-                value={destination}
-                onChange={(e) => setDestination(e.target.value)}
-              />
-            </label>
-          )}
+          <label className="field">
+            <span className="label">First destination</span>
+            <input
+              className="input"
+              value={destination}
+              placeholder="Where are you going?"
+              onChange={(e) => setDestination(e.target.value)}
+            />
+          </label>
+
+          <label className="field">
+            <span className="label">Who's coming?</span>
+            <input
+              className="input"
+              value={travellers}
+              placeholder="You, and anyone else — separated by commas"
+              onChange={(e) => setTravellers(e.target.value)}
+            />
+            <span className="meta">
+              Used to assign things. You can travel alone — leave it empty.
+            </span>
+          </label>
         </div>
       </div>
 
@@ -97,21 +136,20 @@ export function NewTripScreen() {
         <button
           type="button"
           className="btn btn--primary btn--block btn--lg"
-          disabled={name.trim() === '' || start === ''}
-          onClick={() => {
-            showToast({ message: 'The demo carries one trip — showing Boston → Japan' })
-            navigate('/lists')
-          }}
+          disabled={!valid || saving}
+          onClick={() => void create()}
         >
-          Create trip
+          {saving ? 'Creating…' : 'Create trip'}
         </button>
-        <button
-          type="button"
-          className="btn btn--ghost btn--block"
-          onClick={() => navigate('/timeline')}
-        >
-          <Icon name="mail" size={18} /> Or import bookings from Gmail
-        </button>
+        {existing && (
+          <button
+            type="button"
+            className="btn btn--ghost btn--block"
+            onClick={() => navigate(-1)}
+          >
+            Cancel
+          </button>
+        )}
       </div>
     </>
   )

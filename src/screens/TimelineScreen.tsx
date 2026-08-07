@@ -60,6 +60,12 @@ export function TimelineScreen() {
       </header>
 
       <div className="screen screen--nav timeline">
+        {days.length === 0 && (
+          <p className="blank-note blank-note--inset">
+            Nothing booked yet. Add flights, stays and anything with a time on it —
+            or import what is already in your calendar with the button above.
+          </p>
+        )}
         {days.map((day) => (
           <section key={day.key} ref={day.key === today ? todayRef : undefined}>
             <h2 className={`day-header${day.key === today ? ' is-today' : ''}`}>

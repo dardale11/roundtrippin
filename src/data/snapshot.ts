@@ -29,8 +29,8 @@ export interface Snapshot {
   reminders: ReminderSetting[]
 }
 
-export async function readSnapshot(tripId: string): Promise<Snapshot | undefined> {
-  const trip = await db.trips.get(tripId)
+export async function readSnapshot(): Promise<Snapshot | undefined> {
+  const trip = await db.trips.toCollection().first()
   if (!trip) return undefined
 
   const [members, categories, items, events, stays, reminders] = await Promise.all([

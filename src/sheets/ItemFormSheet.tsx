@@ -76,7 +76,10 @@ export function ItemFormSheet({ itemId, categoryId, draftTitle }: ItemFormSheetP
       return next
     })
 
-  const isPrep = draft.categoryId === 'before' || draft.categoryId === 'documents'
+  // Preparation lists are the ones that have to be finished before departure.
+  const draftCategory = categories.find((c) => c.id === draft.categoryId)
+  const isPrep =
+    draftCategory?.icon === 'clipboard-check' || draftCategory?.icon === 'file-text'
   const dateError =
     isPrep && draft.date && phase && parse(draft.date) >= phase.starts
       ? `Pick a date before you fly on ${dayMonth(phase.starts)}`

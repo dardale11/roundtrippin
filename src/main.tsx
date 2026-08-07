@@ -15,7 +15,6 @@ import './styles/base.css'
 import './styles/app.css'
 
 import { App } from './App'
-import { ensureSeeded } from './data/db'
 import { joinTrip, startSync } from './data/sync'
 
 /* A shared link carries the trip id: /?trip=<id>. Joining replaces whatever is
@@ -35,7 +34,8 @@ async function boot() {
     window.history.replaceState({}, '', window.location.pathname + (rest ? `?${rest}` : ''))
   }
 
-  await ensureSeeded()
+  // Nothing is created here. An empty device gets the welcome screen and
+  // decides for itself whether it wants a real trip or the example.
   startSync()
 }
 

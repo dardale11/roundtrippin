@@ -26,6 +26,7 @@ export function BeforeTrip() {
   const urgent = useUrgentItems()
   const events = useEvents()
   const firstFlight = events.find((e) => e.type === 'flight')
+  const empty = categories.every((c) => c.counts.total === 0)
 
   if (!phase) return null
 
@@ -36,7 +37,9 @@ export function BeforeTrip() {
       <section className="sunset countdown">
         <p className="countdown-number display">{phase.daysUntil}</p>
         <div className="grow">
-          <p className="countdown-label">days until {trip?.destinations[0]}</p>
+          <p className="countdown-label">
+            {trip?.destinations[0] ? `days until ${trip.destinations[0]}` : 'days to go'}
+          </p>
           {firstFlight?.summary && (
             <p className="countdown-flight">
               <Icon name="plane-takeoff" size={16} />
@@ -55,6 +58,13 @@ export function BeforeTrip() {
           </li>
         ))}
       </ul>
+
+      {empty && (
+        <p className="blank-note">
+          Nothing on the lists yet. Tap the orange button to add the first thing —
+          a title and a list is all it needs.
+        </p>
+      )}
     </div>
   )
 }
@@ -94,7 +104,11 @@ function CategoryRow({ category }: { category: CategoryWithCounts }) {
   const expanded = collapsed[category.id] === false
 
   const countLine =
-    left === 0
+    // An empty list is not a finished one — "All done" on a list you have never
+    // added to reads as though the app lost your things.
+    category.counts.total === 0
+      ? 'Nothing yet'
+      : left === 0
       ? 'All done'
       : [
           category.countStyle === 'of-total' ? `${left} left of ${total}` : `${left} left`,
@@ -106,7 +120,7 @@ function CategoryRow({ category }: { category: CategoryWithCounts }) {
 
   return (
     <>
-      <div className={`cat-row${left === 0 ? ' is-complete' : ''}`}>
+      <div className={`cat-row${left === 0 && total > 0 ? ' is-complete' : ''}`}>
         <button
           type="button"
           className="cat-open grow"
@@ -121,7 +135,7 @@ function CategoryRow({ category }: { category: CategoryWithCounts }) {
           </span>
         </button>
 
-        {left > 0 && (
+        {(left > 0 || total === 0) && (
           <button
             type="button"
             className="icon-btn cat-add"

@@ -10,7 +10,6 @@
 import { fetchTrip, newTripId, pushTrip, remoteConfigured } from './remote'
 import { readSnapshot, writeSnapshot } from './snapshot'
 import { db } from './db'
-import { TRIP_ID } from './seed'
 import { useUI } from '@/store/ui'
 
 const LINK_KEY = 'rt.trip-link'
@@ -95,7 +94,7 @@ export async function push(options: { force?: boolean } = {}): Promise<void> {
   pushing = true
   const ui = useUI.getState()
   try {
-    const snapshot = await readSnapshot(TRIP_ID)
+    const snapshot = await readSnapshot()
     if (!snapshot) return
     const updatedAt = await pushTrip(link.remoteId, snapshot)
     setLink({ ...link, syncedAt: updatedAt })

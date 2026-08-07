@@ -77,10 +77,16 @@ export function CategoryScreen() {
         {ungrouped.length > 0 && <Group items={ungrouped} />}
 
         {visible.length === 0 && (
-          <p className="empty">Nothing here for {members.find((m) => m.id === who)?.name}.</p>
+          <p className="empty">
+            {items.length === 0
+              ? `Nothing on ${category.name} yet.`
+              : `Nothing here for ${members.find((m) => m.id === who)?.name}.`}
+          </p>
         )}
 
-        <p className="list-hint">Swipe a row to complete · long-press to reorder</p>
+        {items.length > 0 && (
+          <p className="list-hint">Swipe a row to complete · long-press to reorder</p>
+        )}
       </div>
 
       <div className="sticky-bottom">

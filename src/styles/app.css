@@ -1273,3 +1273,43 @@
   color: var(--accent-400);
   font-weight: 900;
 }
+
+/* ── Empty states & welcome ──────────────────────────────────────────── */
+
+.blank-note {
+  padding: 22px 18px;
+  border: 1.5px dashed var(--line-2);
+  border-radius: var(--r-card);
+  color: var(--text-soft);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.blank-note--inset {
+  margin: var(--card-gap) var(--gutter);
+}
+
+.welcome {
+  padding-top: calc(40px + env(safe-area-inset-top));
+}
+
+.welcome-title {
+  font-size: 42px;
+  margin-bottom: 10px;
+}
+
+.welcome-sub {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.welcome-intro {
+  margin-bottom: 6px;
+}
+
+.welcome-note {
+  text-align: center;
+  padding: 0 8px;
+}

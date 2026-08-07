@@ -8,7 +8,7 @@ import { Icon } from '@/components/Icon'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { useCurrentStay, usePhase, useTrip, useTripLink } from '@/data/hooks'
 import { flushQueue } from '@/data/mutations'
-import { resetToSeed } from '@/data/db'
+import { clearAll, loadDemoTrip } from '@/data/db'
 import { isSimulated, setSimulatedNow } from '@/lib/clock'
 import { dateRange } from '@/lib/format'
 import { useUI, type Connection } from '@/store/ui'
@@ -75,8 +75,25 @@ export function SettingsScreen() {
             <SettingsRow
               icon="calendar"
               label="New trip"
-              value="Start another one"
+              value="Replaces this one"
               onClick={() => navigate('/new')}
+            />
+            <SettingsRow
+              icon="trash-2"
+              label="Clear everything"
+              value="Delete this trip from the device"
+              onClick={() => {
+                if (
+                  window.confirm(
+                    `Delete "${trip?.name}" and everything in it from this device? This cannot be undone.`,
+                  )
+                ) {
+                  void clearAll().then(() => {
+                    localStorage.removeItem('rt.trip-link')
+                    window.location.href = import.meta.env.BASE_URL
+                  })
+                }
+              }}
             />
           </div>
 
@@ -128,12 +145,12 @@ export function SettingsScreen() {
               type="button"
               className="btn btn--neutral btn--block demo-reset"
               onClick={() => {
-                if (window.confirm('Reset the trip back to its seeded state?')) {
-                  void resetToSeed().then(() => window.location.reload())
+                if (window.confirm('Load the example trip? This replaces what is here.')) {
+                  void loadDemoTrip().then(() => window.location.reload())
                 }
               }}
             >
-              <Icon name="refresh-cw" size={18} /> Reset demo trip
+              <Icon name="refresh-cw" size={18} /> Load the example trip
             </button>
           </section>
         </div>

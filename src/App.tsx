@@ -13,14 +13,29 @@ import { SettingsScreen } from '@/screens/SettingsScreen'
 import { InviteScreen } from '@/screens/InviteScreen'
 import { RemindersScreen } from '@/screens/RemindersScreen'
 import { NewTripScreen } from '@/screens/NewTripScreen'
+import { WelcomeScreen } from '@/screens/WelcomeScreen'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '@/data/db'
 
 /** The tab bar belongs to the two roots. Pushed screens carry their own
     sticky action instead, and the new-trip screen is pre-trip entirely. */
 const ROOTS = ['/lists', '/timeline']
 
+/** Reachable with no trip on the device; everything else needs one. */
+const TRIPLESS = ['/welcome', '/new']
+
 function Layout() {
   const { pathname } = useLocation()
   const showNav = ROOTS.includes(pathname)
+  const tripCount = useLiveQuery(() => db.trips.count(), [])
+
+  // undefined means Dexie has not answered yet — render nothing rather than
+  // flashing the welcome screen at someone who already has a trip.
+  if (tripCount === undefined) return null
+  if (tripCount === 0 && !TRIPLESS.includes(pathname)) {
+    return <Navigate to="/welcome" replace />
+  }
+  if (tripCount > 0 && pathname === '/welcome') return <Navigate to="/lists" replace />
 
   return (
     <div className="desk">
@@ -39,6 +54,7 @@ export function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Navigate to="/lists" replace />} />
+        <Route path="welcome" element={<WelcomeScreen />} />
         <Route path="lists" element={<ListsScreen />} />
         <Route path="timeline" element={<TimelineScreen />} />
         <Route path="category/:categoryId" element={<CategoryScreen />} />

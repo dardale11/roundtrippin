@@ -9,8 +9,8 @@ import { useCategories, useMembers } from '@/data/hooks'
 import { addItem, removeItemSilently } from '@/data/mutations'
 import { useUI } from '@/store/ui'
 
-/** The four the sheet offers by default; the rest live behind More details. */
-const SUGGESTED = ['buy', 'pack', 'before', 'book']
+/** How many category chips the sheet offers before More details. */
+const SUGGESTED_COUNT = 4
 
 interface QuickAddSheetProps {
   categoryId?: string
@@ -28,9 +28,14 @@ export function QuickAddSheet({ categoryId }: QuickAddSheetProps) {
   const [category, setCategory] = useState(categoryId ?? '')
   const [assignee, setAssignee] = useState<string | 'both'>('')
 
-  const suggested = categories.filter(
-    (c) => SUGGESTED.includes(c.id) || c.id === categoryId,
-  )
+  // Categories belong to the trip and have generated ids, so the shortlist is
+  // taken by order — never by hardcoded id, which left real trips with no
+  // chips at all and no way to save anything.
+  const shortlist = categories.slice(0, SUGGESTED_COUNT)
+  const suggested =
+    categoryId && !shortlist.some((c) => c.id === categoryId)
+      ? [...categories.filter((c) => c.id === categoryId), ...shortlist.slice(0, SUGGESTED_COUNT - 1)]
+      : shortlist
   const valid = title.trim().length > 0 && category !== ''
 
   const dismiss = () =>
