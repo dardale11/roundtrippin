@@ -87,11 +87,20 @@ export function TimelineScreen() {
 }
 
 function EventRow({ event }: { event: TripEvent }) {
+  const openSheet = useUI((s) => s.openSheet)
   return (
     <div className="event">
       <span className="event-time">{time(parse(event.startsAt))}</span>
       <div className="card event-card">
-        <p className="event-title">
+        <p
+          className="event-title event-title--tap"
+          role="button"
+          tabIndex={0}
+          onClick={() => openSheet({ kind: 'event-form', eventId: event.id })}
+          onKeyDown={(e) =>
+            e.key === 'Enter' && openSheet({ kind: 'event-form', eventId: event.id })
+          }
+        >
           <Icon name={typeIcon[event.type]} size={19} className={`type type--${event.type}`} />
           {event.title}
         </p>

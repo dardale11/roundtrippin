@@ -13,6 +13,7 @@ export type Sheet =
   | { kind: 'quick-add'; categoryId?: string }
   | { kind: 'item-form'; itemId?: string; categoryId?: string; draftTitle?: string }
   | { kind: 'item-detail'; itemId: string }
+  | { kind: 'event-form'; eventId?: string }
   | { kind: 'calendar-import' }
 
 export interface Toast {

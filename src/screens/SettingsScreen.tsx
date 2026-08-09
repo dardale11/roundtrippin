@@ -6,7 +6,7 @@
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '@/components/Icon'
 import { ScreenHeader } from '@/components/ScreenHeader'
-import { useCurrentStay, usePhase, useTrip, useTripLink } from '@/data/hooks'
+import { usePhase, useTrip, useTripLink } from '@/data/hooks'
 import { flushQueue } from '@/data/mutations'
 import { clearAll, loadDemoTrip } from '@/data/db'
 import { isSimulated, setSimulatedNow } from '@/lib/clock'
@@ -20,7 +20,6 @@ export function SettingsScreen() {
   const navigate = useNavigate()
   const trip = useTrip()
   const phase = usePhase()
-  const stay = useCurrentStay()
   const link = useTripLink()
   const demoConnection = useUI((s) => s.demoConnection)
   const setConnection = useUI((s) => s.setConnection)
@@ -53,6 +52,24 @@ export function SettingsScreen() {
 
           <div className="card card--flush divided">
             <SettingsRow
+              icon="pencil"
+              label="Trip details"
+              value="Name, dates, who is coming"
+              onClick={() => navigate('/settings/trip')}
+            />
+            <SettingsRow
+              icon="bed-double"
+              label="Stays"
+              value="Addresses, door codes, wifi"
+              onClick={() => navigate('/stays')}
+            />
+            <SettingsRow
+              icon="list"
+              label="Lists"
+              value="Rename, add or remove"
+              onClick={() => navigate('/settings/lists')}
+            />
+            <SettingsRow
               icon="share-2"
               label="Travel together"
               value={link ? 'Shared · syncing' : 'On this device only'}
@@ -64,14 +81,6 @@ export function SettingsScreen() {
               value="3 on"
               onClick={() => navigate('/settings/reminders')}
             />
-            {stay && (
-              <SettingsRow
-                icon="bed-double"
-                label="Current stay"
-                value={stay.name}
-                onClick={() => navigate(`/stay/${stay.id}`)}
-              />
-            )}
             <SettingsRow
               icon="calendar"
               label="New trip"

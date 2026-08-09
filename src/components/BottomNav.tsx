@@ -1,11 +1,14 @@
 /* Two tabs and the raised Add button. Add is a modal presentation, never a tab. */
 
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { Icon } from './Icon'
 import { useUI } from '@/store/ui'
 
 export function BottomNav() {
   const openSheet = useUI((s) => s.openSheet)
+  const { pathname } = useLocation()
+  // On the timeline, Add means an event; on the lists it means an item.
+  const onTimeline = pathname.startsWith('/timeline')
 
   return (
     <nav className="bottom-nav" aria-label="Main">
@@ -17,8 +20,10 @@ export function BottomNav() {
       <button
         type="button"
         className="fab"
-        aria-label="Add item"
-        onClick={() => openSheet({ kind: 'quick-add' })}
+        aria-label={onTimeline ? 'Add to timeline' : 'Add item'}
+        onClick={() =>
+          openSheet(onTimeline ? { kind: 'event-form' } : { kind: 'quick-add' })
+        }
       >
         <Icon name="plus" size={28} strokeWidth={3.25} />
       </button>

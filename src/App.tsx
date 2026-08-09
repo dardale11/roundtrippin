@@ -14,6 +14,10 @@ import { InviteScreen } from '@/screens/InviteScreen'
 import { RemindersScreen } from '@/screens/RemindersScreen'
 import { NewTripScreen } from '@/screens/NewTripScreen'
 import { WelcomeScreen } from '@/screens/WelcomeScreen'
+import { EditTripScreen } from '@/screens/EditTripScreen'
+import { StaysScreen } from '@/screens/StaysScreen'
+import { StayFormScreen } from '@/screens/StayFormScreen'
+import { ListsSettingsScreen } from '@/screens/ListsSettingsScreen'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/data/db'
 
@@ -60,6 +64,10 @@ export function App() {
         <Route path="category/:categoryId" element={<CategoryScreen />} />
         <Route path="stay/:stayId" element={<StayScreen />} />
         <Route path="settings" element={<SettingsScreen />} />
+        <Route path="settings/trip" element={<EditTripScreen />} />
+        <Route path="settings/lists" element={<ListsSettingsScreen />} />
+        <Route path="stays" element={<StaysScreen />} />
+        <Route path="stays/:stayId" element={<StayFormScreen />} />
         <Route path="settings/invite" element={<InviteScreen />} />
         <Route path="settings/reminders" element={<RemindersScreen />} />
         <Route path="new" element={<NewTripScreen />} />

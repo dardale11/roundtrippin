@@ -6,6 +6,7 @@ import { QuickAddSheet } from '@/sheets/QuickAddSheet'
 import { ItemFormSheet } from '@/sheets/ItemFormSheet'
 import { ItemDetailSheet } from '@/sheets/ItemDetailSheet'
 import { CalendarImportSheet } from '@/sheets/CalendarImportSheet'
+import { EventFormSheet } from '@/sheets/EventFormSheet'
 
 export function SheetHost() {
   const sheet = useUI((s) => s.sheet)
@@ -24,6 +25,8 @@ export function SheetHost() {
       )
     case 'item-detail':
       return <ItemDetailSheet key={sheet.itemId} itemId={sheet.itemId} />
+    case 'event-form':
+      return <EventFormSheet key={sheet.eventId ?? 'new'} eventId={sheet.eventId} />
     case 'calendar-import':
       return <CalendarImportSheet />
     default:
